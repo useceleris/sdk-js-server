@@ -39,6 +39,6 @@ Use descriptive domain names for functions, schemas and parsed values (for examp
 
 ## Cryptography and encoding
 
-Prefer established cryptographic and encoding libraries over custom implementations. Use @noble/hashes for HMAC-SHA512 and @scure/base for Base64/hex; preserve independent protocol vectors when changing dependencies. Review exact installed versions, compatibility and audit scope. Do not add alternative crypto backends or custom encoding helpers without a concrete requirement.
+Prefer established cryptographic and encoding libraries over custom implementations. Use @noble/hashes for HMAC-SHA256 and @scure/base for Base64/hex; preserve independent protocol vectors when changing dependencies. Review exact installed versions, compatibility and audit scope. Do not add alternative crypto backends or custom encoding helpers without a concrete requirement.
 
 Use extensionless relative imports in authored TypeScript source, tests and fixtures. Preserve extensions required by dependency export names and generated artifact paths. Use bundler resolution for authored code; qualify installed ESM/CommonJS declarations independently.

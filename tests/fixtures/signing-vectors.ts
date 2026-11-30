@@ -1,4 +1,4 @@
-// Fixed synthetic vectors generated independently with Python json, base64, hmac and hashlib.sha512.
+// Fixed synthetic vectors generated independently with Python json, base64, hmac and hashlib.sha256.
 export const signingVectors = [
   {
     name: "scoped",
@@ -24,12 +24,12 @@ export const signingVectors = [
     payloadJson:
       '{"timestamp":123456789,"channel_references":["room-1"],"token_permission":[{"segment_id":"messages","read":true,"write":false}],"replay":false,"allow_echo":false}',
     digestHex:
-      "a258d39dfb68289d31667e05c0da76f30291f2a030ffaed14655f72f3c08a4491cdf8bb46b97ffb765f329c41bcd5e3fd336b64a6652327d57fd65d85b9028ce",
+      "ea6315e95b511dae602d89c5254f929a7f82ab089e5beadb037251403eb24972",
     expected: {
       payload:
         "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpbInJvb20tMSJdLCJ0b2tlbl9wZXJtaXNzaW9uIjpbeyJzZWdtZW50X2lkIjoibWVzc2FnZXMiLCJyZWFkIjp0cnVlLCJ3cml0ZSI6ZmFsc2V9XSwicmVwbGF5IjpmYWxzZSwiYWxsb3dfZWNobyI6ZmFsc2V9",
       signature:
-        "c3ludGhldGljLWNsaWVudDphMjU4ZDM5ZGZiNjgyODlkMzE2NjdlMDVjMGRhNzZmMzAyOTFmMmEwMzBmZmFlZDE0NjU1ZjcyZjNjMDhhNDQ5MWNkZjhiYjQ2Yjk3ZmZiNzY1ZjMyOWM0MWJjZDVlM2ZkMzM2YjY0YTY2NTIzMjdkNTdmZDY1ZDg1YjkwMjhjZQ==",
+        "c3ludGhldGljLWNsaWVudDplYTYzMTVlOTViNTExZGFlNjAyZDg5YzUyNTRmOTI5YTdmODJhYjA4OWU1YmVhZGIwMzcyNTE0MDNlYjI0OTcy",
     },
   },
   {
@@ -52,12 +52,12 @@ export const signingVectors = [
     payloadJson:
       '{"timestamp":123456789,"channel_references":null,"token_permission":{"read":true,"write":true},"replay":true,"allow_echo":true}',
     digestHex:
-      "a0ae04c3de174b3368a67c57558310cdcc05df8beac44e19943084830ee5c5051f58b5d0503ce13548fbe3a267d3452998c7af39e850be61bbe65f4cda3f4b46",
+      "b331d68df6ca8ba989ce6ad17668bda1f9a9a1346c323c0e4289f164d324b155",
     expected: {
       payload:
         "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpudWxsLCJ0b2tlbl9wZXJtaXNzaW9uIjp7InJlYWQiOnRydWUsIndyaXRlIjp0cnVlfSwicmVwbGF5Ijp0cnVlLCJhbGxvd19lY2hvIjp0cnVlfQ==",
       signature:
-        "c3ludGhldGljLWNsaWVudDphMGFlMDRjM2RlMTc0YjMzNjhhNjdjNTc1NTgzMTBjZGNjMDVkZjhiZWFjNDRlMTk5NDMwODQ4MzBlZTVjNTA1MWY1OGI1ZDA1MDNjZTEzNTQ4ZmJlM2EyNjdkMzQ1Mjk5OGM3YWYzOWU4NTBiZTYxYmJlNjVmNGNkYTNmNGI0Ng==",
+        "c3ludGhldGljLWNsaWVudDpiMzMxZDY4ZGY2Y2E4YmE5ODljZTZhZDE3NjY4YmRhMWY5YTlhMTM0NmMzMjNjMGU0Mjg5ZjE2NGQzMjRiMTU1",
     },
   },
   {
@@ -78,12 +78,12 @@ export const signingVectors = [
     payloadJson:
       '{"timestamp":123456789,"channel_references":["room-1"],"token_permission":[],"replay":false,"allow_echo":false}',
     digestHex:
-      "498a76990eeab364ca58e9de4077c126096552ddbd7255a15d1f2efafd2446d16941bfbd87e9e2963d11266ff95c286da57bc5691a45b18833ae5907e4390de0",
+      "4c28e3f5b01cc7a674c77e94a65629320c2e1b663799180e1b72b5f37ad224d0",
     expected: {
       payload:
         "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpbInJvb20tMSJdLCJ0b2tlbl9wZXJtaXNzaW9uIjpbXSwicmVwbGF5IjpmYWxzZSwiYWxsb3dfZWNobyI6ZmFsc2V9",
       signature:
-        "c3ludGhldGljLWNsaWVudDo0OThhNzY5OTBlZWFiMzY0Y2E1OGU5ZGU0MDc3YzEyNjA5NjU1MmRkYmQ3MjU1YTE1ZDFmMmVmYWZkMjQ0NmQxNjk0MWJmYmQ4N2U5ZTI5NjNkMTEyNjZmZjk1YzI4NmRhNTdiYzU2OTFhNDViMTg4MzNhZTU5MDdlNDM5MGRlMA==",
+        "c3ludGhldGljLWNsaWVudDo0YzI4ZTNmNWIwMWNjN2E2NzRjNzdlOTRhNjU2MjkzMjBjMmUxYjY2Mzc5OTE4MGUxYjcyYjVmMzdhZDIyNGQw",
     },
   },
   {
@@ -113,12 +113,12 @@ export const signingVectors = [
     payloadJson:
       '{"timestamp":123456789,"reference":"身分","channel_references":null,"token_permission":[{"segment_id":"雪","read":false,"write":true}],"replay":0,"allow_echo":false}',
     digestHex:
-      "825ee34404877a60c2ffbcf957064dfdf38cce185d13bb74f7518a67e3e94cbf05b64e04501628b823c5be40bbe3df0093acd96148c19094704390a9af2fe98d",
+      "20ff9453cc6af6e4373fee67bc0cd8019dc3f29b3df484fb5e997b3048734f75",
     expected: {
       payload:
         "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwicmVmZXJlbmNlIjoi6Lqr5YiGIiwiY2hhbm5lbF9yZWZlcmVuY2VzIjpudWxsLCJ0b2tlbl9wZXJtaXNzaW9uIjpbeyJzZWdtZW50X2lkIjoi6ZuqIiwicmVhZCI6ZmFsc2UsIndyaXRlIjp0cnVlfV0sInJlcGxheSI6MCwiYWxsb3dfZWNobyI6ZmFsc2V9",
       signature:
-        "Y2xpZW50Lembqjo4MjVlZTM0NDA0ODc3YTYwYzJmZmJjZjk1NzA2NGRmZGYzOGNjZTE4NWQxM2JiNzRmNzUxOGE2N2UzZTk0Y2JmMDViNjRlMDQ1MDE2MjhiODIzYzViZTQwYmJlM2RmMDA5M2FjZDk2MTQ4YzE5MDk0NzA0MzkwYTlhZjJmZTk4ZA==",
+        "Y2xpZW50LembqjoyMGZmOTQ1M2NjNmFmNmU0MzczZmVlNjdiYzBjZDgwMTlkYzNmMjliM2RmNDg0ZmI1ZTk5N2IzMDQ4NzM0Zjc1",
     },
   },
   {
@@ -142,12 +142,12 @@ export const signingVectors = [
     payloadJson:
       '{"timestamp":123456789,"channel_references":null,"token_permission":{"read":false,"write":false},"replay":4294967295,"allow_echo":false}',
     digestHex:
-      "b26f3f600358f3e78a0e48457914bb74d3bc11dc031f5423ac2162a743e53c884e7a1e716e1cb9d95057b5904cef64b5ab0ef1243d2bf9d52dbdb3b2eb16e98f",
+      "b68fa9050eb3486bf3177d6efe4ac08aa9135259d5dac3f6c10b5fe99111ece7",
     expected: {
       payload:
         "eyJ0aW1lc3RhbXAiOjEyMzQ1Njc4OSwiY2hhbm5lbF9yZWZlcmVuY2VzIjpudWxsLCJ0b2tlbl9wZXJtaXNzaW9uIjp7InJlYWQiOmZhbHNlLCJ3cml0ZSI6ZmFsc2V9LCJyZXBsYXkiOjQyOTQ5NjcyOTUsImFsbG93X2VjaG8iOmZhbHNlfQ==",
       signature:
-        "c3ludGhldGljLWNsaWVudDpiMjZmM2Y2MDAzNThmM2U3OGEwZTQ4NDU3OTE0YmI3NGQzYmMxMWRjMDMxZjU0MjNhYzIxNjJhNzQzZTUzYzg4NGU3YTFlNzE2ZTFjYjlkOTUwNTdiNTkwNGNlZjY0YjVhYjBlZjEyNDNkMmJmOWQ1MmRiZGIzYjJlYjE2ZTk4Zg==",
+        "c3ludGhldGljLWNsaWVudDpiNjhmYTkwNTBlYjM0ODZiZjMxNzdkNmVmZTRhYzA4YWE5MTM1MjU5ZDVkYWMzZjZjMTBiNWZlOTkxMTFlY2U3",
     },
   },
 ] as const;

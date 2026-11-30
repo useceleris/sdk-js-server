@@ -1,5 +1,5 @@
 import { hmac } from "@noble/hashes/hmac.js";
-import { sha512 } from "@noble/hashes/sha2.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { base64, hex } from "@scure/base";
 import { z } from "zod";
 import {
@@ -71,7 +71,7 @@ export function createSigner(options: SignerOptions): Signer {
         );
 
         const digest = hmac(
-          sha512,
+          sha256,
           encoder.encode(signingSecret),
           encoder.encode(payload),
         );
