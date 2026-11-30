@@ -103,6 +103,41 @@ await channel.connect();
 
 `claims()` is authoritative: nothing from the untrusted request can widen scope beyond what it returns.
 
+## Publish over HTTP (shipped)
+
+A backend that only sends messages publishes with `httpPublish`, one HTTP request for each message, without a WebSocket. Each call signs its own request, which covers the channel, the segment, the message id, the reference and the SHA-256 of the body. The payload must not be empty:
+
+```ts
+import { createPublisher, HttpPublishError } from "@useceleris/server";
+
+const publisher = createPublisher({
+  clientId: process.env.CELERIS_CLIENT_ID!,
+  signingSecret: process.env.CELERIS_SIGNING_SECRET!,
+  // baseUrl defaults to https://realtime.useceleris.com; set it only for a
+  // local or self-hosted stack, for example "http://localhost:9001".
+});
+
+try {
+  const { messageId, timestamp } = await publisher.httpPublish({
+    channel: "room-42",
+    segment: "chat",
+    payload: new TextEncoder().encode("build passed"), // or a string, sent as UTF-8
+    messageId: "build-1842", // optional; a repeat with this id is not delivered again
+    reference: "build-notifier", // optional; subscribers see it as the token reference
+  });
+  // messageId: the id that subscribers receive; timestamp: RFC 3339, from the server
+  console.log(messageId, timestamp);
+} catch (error) {
+  if (error instanceof HttpPublishError) {
+    // error.status, error.serverMessage and, on 429, error.retryAfterSeconds
+  }
+
+  throw error;
+}
+```
+
+A refusal is an `HttpPublishError`; a request that does not complete rejects with the error from `fetch`. The SDK does not retry.
+
 ## What never appears here
 
 Signing in a browser, secrets in client code, a second transport or reconnect implementation, credential caching, or any dependency cycle — the dependency direction is server → client only.

@@ -7,7 +7,12 @@ import {
 import { readRuntimeMatrix, runConsumer } from "../helpers/runtimes";
 
 const getFixture = usePackageFixture();
-const expectedExports = ["createCredentialProvider", "createSigner"];
+const expectedExports = [
+  "HttpPublishError",
+  "createCredentialProvider",
+  "createPublisher",
+  "createSigner",
+];
 const expectedCapabilityResult = {
   signedBeforeRemoval: true,
   code: "Configuration",

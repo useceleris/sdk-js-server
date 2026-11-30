@@ -24,7 +24,7 @@ test("latest TypeScript resolves installed ESM, CommonJS and bundler declaration
     const configuration = join(consumerDirectory, `tsconfig-${mode.name}.json`);
     writeFileSync(
       join(consumerDirectory, filename),
-      `import { createSigner, createCredentialProvider, type Signer, type SigningClaims, type SignedCredentials, type CredentialRequest } from "@useceleris/server";
+      `import { createSigner, createCredentialProvider, createPublisher, HttpPublishError, type Signer, type SigningClaims, type SignedCredentials, type CredentialRequest, type Publisher, type HttpPublishResult } from "@useceleris/server";
 import type { CredentialProvider } from "@useceleris/client";
 const claims: SigningClaims = {
   channels: { kind: "all" },
@@ -45,8 +45,27 @@ const provider: CredentialProvider = createCredentialProvider({
         : false,
   }),
 });
+const publisher: Publisher = createPublisher({
+  clientId: "test",
+  signingSecret: "test",
+  baseUrl: "http://localhost:9001",
+});
+async function publish(): Promise<HttpPublishResult | number | undefined> {
+  try {
+    return await publisher.httpPublish({
+      channel: "room-1",
+      segment: "chat",
+      payload: new Uint8Array([1, 2, 3]),
+      messageId: "message-1",
+    });
+  } catch (error) {
+    if (error instanceof HttpPublishError) return error.retryAfterSeconds;
+    throw error;
+  }
+}
 void credentials;
 void provider;
+void publish;
 `,
     );
 

@@ -24,12 +24,15 @@ const colonFreeIdentifierSchema = wellFormedStringSchema.regex(
 
 export const clientIdSchema = colonFreeIdentifierSchema;
 
+export const segmentIdSchema = identifierSchema;
+
 export const signingSecretSchema = wellFormedStringSchema;
 
 export const timestampSchema = z.int().min(1).max(253402300799999);
 
 const lookbackSchema = z.int().min(0).max(4294967295);
-const channelReferenceSchema = z
+
+export const channelReferenceSchema = z
   .string()
   .min(1, "Must not be empty")
   .max(
@@ -62,7 +65,7 @@ const channelScopeSchema = z
 
 const permissionFields = { read: z.boolean(), write: z.boolean() };
 const segmentClaimSchema = z
-  .object({ segmentId: identifierSchema, ...permissionFields })
+  .object({ segmentId: segmentIdSchema, ...permissionFields })
   .readonly();
 const segmentPermissionsSchema = z
   .discriminatedUnion("kind", [

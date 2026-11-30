@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@useceleris/server)](https://www.npmjs.com/package/@useceleris/server)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Credential signing for Celeris on your trusted server, plus a bridge to [`@useceleris/client`](https://www.npmjs.com/package/@useceleris/client) for backends that connect themselves. Node.js, Bun and Deno.
+Credential signing for Celeris on your trusted server, HTTP publish for backends that only send, and a bridge to [`@useceleris/client`](https://www.npmjs.com/package/@useceleris/client) for backends that connect themselves. Node.js, Bun and Deno.
 
 ## How it fits
 
@@ -21,7 +21,7 @@ app ── @useceleris/client ──────────────▶ Cele
 npm install @useceleris/server
 ```
 
-Runs on Node.js 22.15+, Bun 1.3+ and Deno 2.5+, on trusted servers only. Signing needs `TextEncoder` and nothing runtime-specific. `@useceleris/client` is a peer dependency used for types only: npm installs it, an app using both packages shares one copy, and this package's bundle contains no client code.
+Runs on Node.js 22.15+, Bun 1.3+ and Deno 2.5+, on trusted servers only. Signing needs `TextEncoder` and nothing runtime-specific; `httpPublish` also needs `fetch`. `@useceleris/client` is a peer dependency used for types only: npm installs it, an app using both packages shares one copy, and this package's bundle contains no client code.
 
 ## Sign credentials
 
@@ -155,6 +155,55 @@ export async function handleCredentialRequest(
 
 The handler takes a standard `Request`, so it mounts as a Next.js route handler (`export const POST = handleCredentialRequest`), a Hono route (`c.req.raw`), or with `Bun.serve` and `Deno.serve`. Where your framework has a body limit (Hono's `bodyLimit`, Express's `express.json({ limit })`), use it instead of the length check. [examples/credential-endpoint.ts](examples/credential-endpoint.ts) is the same pattern on `node:http`.
 
+## Publish over HTTP
+
+A backend that only sends messages does not need a WebSocket. `httpPublish` sends one message to one segment in one HTTP request:
+
+```ts
+import { createPublisher } from "@useceleris/server";
+
+const publisher = createPublisher({
+  clientId: process.env.CELERIS_CLIENT_ID!,
+  signingSecret: process.env.CELERIS_SIGNING_SECRET!,
+});
+
+const { messageId, timestamp } = await publisher.httpPublish({
+  channel: "room-42",
+  segment: "chat",
+  payload: JSON.stringify({ text: "build passed" }),
+  messageId: "build-1842",
+});
+```
+
+- **`createPublisher`** takes the signer's options (`clientId`, `signingSecret`, optional `clock`) and an optional `baseUrl`. `baseUrl` defaults to `https://realtime.useceleris.com`; set it only for a local or self-hosted stack. It must be an absolute `http:` or `https:` URL without a username, a password, a query string or a fragment.
+- **`payload`** is a `Uint8Array` or a string, which is sent as UTF-8. It must not be empty: an empty payload is a `Configuration` error, and no request is sent. The body is sent raw, and subscribers receive exactly these bytes.
+- **Each call signs its own request.** The SDK sends `X-Celeris-Client-Id`, `X-Celeris-Timestamp` (epoch milliseconds from `clock`), `X-Celeris-Body-Sha256` (the hex SHA-256 of the body) and `X-Celeris-Signature`: the hex HMAC-SHA256 of the timestamp, the channel, the segment, the message id, the reference and the body hash, joined with line feeds. A signature is good for this one message only. The server refuses a timestamp that is more than 5 seconds in the future or more than 60 seconds old.
+- **`reference`** is optional: 1 to 128 visible ASCII characters. Subscribers see it as the sender's token reference. Without it, the server makes one.
+- **`messageId`** is optional: 1 to 128 visible ASCII characters. A repeat with the same id gets the same answer and is not delivered again, when the same Celeris node takes both requests within 120 seconds. Without it, the server makes an id.
+- **The result** is the server's answer: `messageId`, the id that subscribers receive, and `timestamp`, an RFC 3339 time.
+- **A refusal** throws `HttpPublishError` with `status`, the server's text in `serverMessage`, and `retryAfterSeconds` when the server sends a wait time (for example on `429`). A request that does not complete rejects with the error from `fetch`. There are no retries.
+
+```ts
+import { HttpPublishError } from "@useceleris/server";
+
+try {
+  await publisher.httpPublish({
+    channel: "room-42",
+    segment: "chat",
+    payload: "hi",
+  });
+} catch (error) {
+  if (
+    error instanceof HttpPublishError &&
+    error.retryAfterSeconds !== undefined
+  ) {
+    // Wait error.retryAfterSeconds, then send again with the same messageId.
+  }
+
+  throw error;
+}
+```
+
 ## A backend that consumes realtime
 
 A trusted server that publishes or subscribes itself connects with `@useceleris/client`. `createCredentialProvider` turns your signer into the client's `credentialProvider`, so it signs locally instead of calling an endpoint:
@@ -196,12 +245,13 @@ await channel.close();
 
 ## Errors
 
-Failures carry a stable `code`. The error classes are not exported, so match on `code`:
+Failures carry a stable `code`. `HttpPublishError` is exported; the other error classes are not, so match on `code`:
 
-| `code`          | Raised when                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Configuration` | Invalid signer options, credential provider options or claims, or a `clock` that throws or returns a bad time |
-| `SigningFailed` | Encoding or HMAC failed while signing                                                                         |
+| `code`          | Raised when                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration` | Invalid options, claims or HTTP publish request, a `clock` that throws or returns a bad time, or a runtime without `fetch` for `httpPublish` |
+| `SigningFailed` | Encoding or HMAC failed while signing                                                                                                        |
+| `HttpPublish`   | The server refused an HTTP publish (`HttpPublishError`: `status`, `serverMessage`, `retryAfterSeconds`)                                      |
 
 A `Configuration` message names each field that failed and the rule it broke — for example `Invalid claims. channels.references[0]: Must contain only ASCII letters, digits, hyphens (-) or underscores (_).` — and never includes the values, claims or secret.
 

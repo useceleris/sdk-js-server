@@ -12,7 +12,7 @@ import { ConfigurationError } from "./configuration-error";
 import { describeParseError } from "./parse-error";
 import { prepareTokenPayload } from "./validation";
 
-const signerOptionsSchema = z.strictObject({
+export const signerOptionsSchema = z.strictObject({
   clientId: clientIdSchema,
   signingSecret: signingSecretSchema,
   clock: z

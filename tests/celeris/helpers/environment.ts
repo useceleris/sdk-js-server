@@ -34,6 +34,13 @@ export const clientId = () => requireEnvironment("CELERIS_CLIENT_ID");
 
 export const signingSecret = () => requireEnvironment("CELERIS_SIGNING_SECRET");
 
+export function httpBaseUrl(): string {
+  const url = new URL(websocketUrl());
+  url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+
+  return url.href;
+} // end function httpBaseUrl
+
 let channelCounter = 0;
 
 export function uniqueChannelReference(label: string): string {
