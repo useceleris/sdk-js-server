@@ -25,7 +25,7 @@ test("posts to the server-messages route of the production endpoint by default",
   const request = sentRequest(fetchStub);
   expect(request.method).toBe("POST");
   expect(request.url).toBe(
-    "https://realtime.useceleris.com/channel/room-42/segments/chat/server-messages",
+    "https://realtime.useceleris.com/channel/app_0123456789abcdef0123456789abcdef.room-42/segments/chat/server-messages",
   );
 });
 
@@ -33,17 +33,17 @@ test.each([
   {
     baseUrl: "http://localhost:9001",
     expected:
-      "http://localhost:9001/channel/room-42/segments/chat/server-messages",
+      "http://localhost:9001/channel/app_0123456789abcdef0123456789abcdef.room-42/segments/chat/server-messages",
   },
   {
     baseUrl: "http://localhost:9001/",
     expected:
-      "http://localhost:9001/channel/room-42/segments/chat/server-messages",
+      "http://localhost:9001/channel/app_0123456789abcdef0123456789abcdef.room-42/segments/chat/server-messages",
   },
   {
     baseUrl: "https://realtime.example.com/celeris",
     expected:
-      "https://realtime.example.com/celeris/channel/room-42/segments/chat/server-messages",
+      "https://realtime.example.com/celeris/channel/app_0123456789abcdef0123456789abcdef.room-42/segments/chat/server-messages",
   },
 ])("posts under the given base URL $baseUrl", async ({ baseUrl, expected }) => {
   const fetchStub = stubFetch();
@@ -61,7 +61,7 @@ test("encodes the segment as one path segment", async () => {
 
   const request = sentRequest(fetchStub);
   expect(request.url).toBe(
-    "https://realtime.useceleris.com/channel/room-42/segments/team%2Fa%20b%3F%23%25/server-messages",
+    "https://realtime.useceleris.com/channel/app_0123456789abcdef0123456789abcdef.room-42/segments/team%2Fa%20b%3F%23%25/server-messages",
   );
 
   expect(request.headers["X-Celeris-Signature"]).toBe(

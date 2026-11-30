@@ -14,6 +14,7 @@ const channelReference = `server-quickstart-${Date.now()}`;
 
 const client = createClient({
   baseUrl: process.env.CELERIS_WS_URL!,
+  appId: process.env.CELERIS_APP_ID!,
   allowInsecureLoopback: true, // local ws:// stack; production uses wss://
   // Fresh claims and a fresh timestamp per connection attempt. The callback
   // is authoritative: nothing from the request widens its scope.

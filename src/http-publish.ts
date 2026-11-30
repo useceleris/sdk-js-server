@@ -10,6 +10,14 @@ import { describeParseError } from "./parse-error";
 import { signerOptionsSchema } from "./signer";
 import { readClockTimestamp } from "./validation";
 
+const appIdSchema = z
+  .string()
+  .min(1, "Must not be empty")
+  .refine(
+    (value) => !/[^a-zA-Z0-9_]/.test(value),
+    "Must contain only ASCII letters, digits or underscores (_)",
+  );
+
 // The path is appended to baseUrl, so a query string or a fragment would end
 // up in the middle of the request URL.
 const baseUrlSchema = z
@@ -25,6 +33,7 @@ const baseUrlSchema = z
   }, "Must not contain a username, a password, a query string or a fragment");
 
 const publisherOptionsSchema = signerOptionsSchema.extend({
+  appId: appIdSchema,
   baseUrl: baseUrlSchema.default(DEFAULT_BASE_URL),
 });
 
@@ -75,7 +84,7 @@ export function createPublisher(options: PublisherOptions): Publisher {
     );
   }
 
-  const { baseUrl, clientId, signingSecret, clock } = parsedOptions.data;
+  const { appId, baseUrl, clientId, signingSecret, clock } = parsedOptions.data;
   const baseUrlWithoutTrailingSlash = baseUrl.replace(/\/+$/, "");
 
   return {
@@ -139,7 +148,7 @@ export function createPublisher(options: PublisherOptions): Publisher {
       }
 
       const response = await fetch(
-        `${baseUrlWithoutTrailingSlash}/channel/${channel}/segments/${encodeURIComponent(segment)}/server-messages`,
+        `${baseUrlWithoutTrailingSlash}/channel/${appId}.${channel}/segments/${encodeURIComponent(segment)}/server-messages`,
         { method: "POST", headers, body },
       );
 

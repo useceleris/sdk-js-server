@@ -46,6 +46,7 @@ const provider: CredentialProvider = createCredentialProvider({
   }),
 });
 const publisher: Publisher = createPublisher({
+  appId: "app_0123456789abcdef0123456789abcdef",
   clientId: "test",
   signingSecret: "test",
   baseUrl: "http://localhost:9001",

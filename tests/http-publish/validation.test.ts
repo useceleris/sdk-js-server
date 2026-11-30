@@ -194,6 +194,27 @@ test.each(["messageId", "reference"])(
   },
 );
 
+test.each([
+  { appId: "", rule: "Must not be empty" },
+  {
+    appId: undefined,
+    rule: "Invalid input: expected string, received undefined",
+  },
+  ...["app.1", "app-1", "app/1", "app 1", "appé1"].map((appId) => ({
+    appId,
+    rule: "Must contain only ASCII letters, digits or underscores (_)",
+  })),
+])("refuses the appId $appId without repeating it", ({ appId, rule }) => {
+  expect(() =>
+    createPublisher({ ...publisherOptions, appId } as PublisherOptions),
+  ).toThrow(
+    expect.objectContaining({
+      code: "Configuration",
+      message: `Invalid publisher options. appId: ${rule}.`,
+    }),
+  );
+});
+
 test("accepts a channel of 128 characters", async () => {
   const fetchStub = stubFetch();
   await createPublisher(publisherOptions).httpPublish({

@@ -111,6 +111,7 @@ A backend that only sends messages publishes with `httpPublish`, one HTTP reques
 import { createPublisher, HttpPublishError } from "@useceleris/server";
 
 const publisher = createPublisher({
+  appId: process.env.CELERIS_APP_ID!, // public; the same for all the API keys of the app
   clientId: process.env.CELERIS_CLIENT_ID!,
   signingSecret: process.env.CELERIS_SIGNING_SECRET!,
   // baseUrl defaults to https://realtime.useceleris.com; set it only for a

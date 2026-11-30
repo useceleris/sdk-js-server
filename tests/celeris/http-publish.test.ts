@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createPublisher } from "../../src/http-publish";
 import {
   allPermissionClaims,
+  appId,
   clientId,
   connectedChannel,
   httpBaseUrl,
@@ -30,6 +31,7 @@ describe("celeris HTTP publish", () => {
       );
       const messageId = `${reference}_http`;
       const result = await createPublisher({
+        appId: appId(),
         clientId: clientId(),
         signingSecret: signingSecret(),
         baseUrl: httpBaseUrl(),
@@ -51,5 +53,24 @@ describe("celeris HTTP publish", () => {
     } finally {
       await receiver.close();
     }
+  });
+
+  it("refuses an app id that is not the app of the API key", async () => {
+    await expect(
+      createPublisher({
+        appId: "app_00000000000000000000000000000000",
+        clientId: clientId(),
+        signingSecret: signingSecret(),
+        baseUrl: httpBaseUrl(),
+      }).httpPublish({
+        channel: uniqueChannelReference("http-app"),
+        segment: "chat",
+        payload: "refused",
+      }),
+    ).rejects.toMatchObject({
+      code: "HttpPublish",
+      status: 403,
+      serverMessage: "API key is not for this app id",
+    });
   });
 });

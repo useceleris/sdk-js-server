@@ -163,6 +163,7 @@ A backend that only sends messages does not need a WebSocket. `httpPublish` send
 import { createPublisher } from "@useceleris/server";
 
 const publisher = createPublisher({
+  appId: process.env.CELERIS_APP_ID!,
   clientId: process.env.CELERIS_CLIENT_ID!,
   signingSecret: process.env.CELERIS_SIGNING_SECRET!,
 });
@@ -175,7 +176,7 @@ const { messageId, timestamp } = await publisher.httpPublish({
 });
 ```
 
-- **`createPublisher`** takes the signer's options (`clientId`, `signingSecret`, optional `clock`) and an optional `baseUrl`. `baseUrl` defaults to `https://realtime.useceleris.com`; set it only for a local or self-hosted stack. It must be an absolute `http:` or `https:` URL without a username, a password, a query string or a fragment.
+- **`createPublisher`** takes the signer's options (`clientId`, `signingSecret`, optional `clock`), a required `appId` and an optional `baseUrl`. `appId` is the public id of your app: ASCII letters, digits or underscores. All the API keys of an app have the same app id. The request goes to `<baseUrl>/channel/<appId>.<channel>/segments/<segment>/server-messages`, and the signature does not include the app id. `baseUrl` defaults to `https://realtime.useceleris.com`; set it only for a local or self-hosted stack. It must be an absolute `http:` or `https:` URL without a username, a password, a query string or a fragment.
 - **`payload`** is a `Uint8Array` or a string, which is sent as UTF-8. It must not be empty: an empty payload is a `Configuration` error, and no request is sent. The body is sent raw, and subscribers receive exactly these bytes.
 - **Each call signs its own request.** The SDK sends `X-Celeris-Client-Id`, `X-Celeris-Timestamp` (epoch milliseconds from `clock`), `X-Celeris-Body-Sha256` (the hex SHA-256 of the body) and `X-Celeris-Signature`: the hex HMAC-SHA256 of the timestamp, the channel, the segment, the message id, the reference and the body hash, joined with line feeds. A signature is good for this one message only. The server refuses a timestamp that is more than 5 seconds in the future or more than 60 seconds old.
 - **`reference`** is optional: 1 to 128 visible ASCII characters. Subscribers see it as the sender's token reference. Without it, the server makes one.
@@ -218,6 +219,7 @@ const signer = createSigner({
 });
 
 const client = createClient({
+  appId: process.env.CELERIS_APP_ID!,
   credentialProvider: createCredentialProvider({
     signer,
     claims: (request) => ({
@@ -288,7 +290,7 @@ try {
 
 ## Development
 
-`npm install`, then `npm run check` runs the build, both typechecks, oxlint, Prettier and the local suite. The suite packs this package, installs it into isolated consumers and runs them on Node, Bun and Deno, which must be on `PATH`; [runtime support](docs/runtime-support.md) describes the matrix. `npm run test:celeris` runs the acceptance suites against a real Celeris stack and needs `CELERIS_WS_URL`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET`, read from a gitignored `.env` or the environment.
+`npm install`, then `npm run check` runs the build, both typechecks, oxlint, Prettier and the local suite. The suite packs this package, installs it into isolated consumers and runs them on Node, Bun and Deno, which must be on `PATH`; [runtime support](docs/runtime-support.md) describes the matrix. `npm run test:celeris` runs the acceptance suites against a real Celeris stack and needs `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET`, read from a gitignored `.env` or the environment.
 
 `@useceleris/client` is an ordinary registry dependency. `peerDependencies` takes a caret range from the client version that this package was built against (for example `^1.1.0`), and `devDependencies` pins that version exactly for the tests. Publish the client before a matching version of this package. Add dependencies with `npm install --save-exact` and commit the lockfile.
 

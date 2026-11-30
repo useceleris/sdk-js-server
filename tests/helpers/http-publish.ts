@@ -1,6 +1,7 @@
 import { vi, type Mock } from "vitest";
 
 export const publisherOptions = {
+  appId: "app_0123456789abcdef0123456789abcdef",
   clientId: "synthetic-client",
   signingSecret: "synthetic-secret",
   clock: () => 1_700_000_000_000,

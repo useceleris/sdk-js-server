@@ -18,9 +18,9 @@ function requireEnvironment(name: string): string {
 
   if (!value) {
     throw new Error(
-      `${name} is not set. Copy the three CELERIS_* values into a local ` +
-        `.env (gitignored): CELERIS_WS_URL, CELERIS_CLIENT_ID and ` +
-        `CELERIS_SIGNING_SECRET. Any stack works — change the URL and ` +
+      `${name} is not set. Copy the four CELERIS_* values into a local ` +
+        `.env (gitignored): CELERIS_WS_URL, CELERIS_APP_ID, ` +
+        `CELERIS_CLIENT_ID and CELERIS_SIGNING_SECRET. Any stack works — change the URL and ` +
         `credentials to point elsewhere.`,
     );
   }
@@ -29,6 +29,8 @@ function requireEnvironment(name: string): string {
 } // end function requireEnvironment
 
 export const websocketUrl = () => requireEnvironment("CELERIS_WS_URL");
+
+export const appId = () => requireEnvironment("CELERIS_APP_ID");
 
 export const clientId = () => requireEnvironment("CELERIS_CLIENT_ID");
 
