@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAXIMUM_CHANNEL_REFERENCE_LENGTH } from "./constants";
 
 // TextEncoder would silently turn an unpaired surrogate into U+FFFD, so the
 // signed bytes would no longer match what the caller passed. Unicode mode
@@ -31,7 +32,10 @@ const lookbackSchema = z.int().min(0).max(4294967295);
 const channelReferenceSchema = z
   .string()
   .min(1, "Must not be empty")
-  .max(255, "Must be at most 255 characters")
+  .max(
+    MAXIMUM_CHANNEL_REFERENCE_LENGTH,
+    `Must be at most ${MAXIMUM_CHANNEL_REFERENCE_LENGTH} characters`,
+  )
   .regex(
     /^[a-zA-Z0-9_-]+(?![\s\S])/,
     "Must contain only ASCII letters, digits, hyphens (-) or underscores (_)",

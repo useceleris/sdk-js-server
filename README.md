@@ -56,7 +56,7 @@ const credentials = signer.sign({
 | `replay`      | `false`, `true` or `{ lookbackMs }`                                                  | `false`                     |
 | `allowEcho`   | Whether the connection receives its own publishes                                    | `false`                     |
 
-- **Channel references** are 1–255 ASCII letters, digits, `-` or `_`; list at least one and none twice. An empty list is rejected, never read as "all".
+- **Channel references** are 1–128 ASCII letters, digits, `-` or `_`; list at least one and none twice. An empty list is rejected, never read as "all".
 - **Segment claims** are `{ segmentId, read, write }` with both flags required; a segment id is non-empty without CR or LF, and none may repeat. An empty restricted list grants nothing. A subscription needs `read` and a publish needs `write`: a write-only token publishes and cannot subscribe, and a read-only token subscribes and cannot publish.
 - **The default segment** is joined automatically on connect, but membership grants no access: include `{ segmentId: "default", ... }` to use it.
 - **`reference`** is non-empty without a colon, CR or LF.
