@@ -81,6 +81,7 @@ const signer = createSigner({
 });
 
 const client = createClient({
+  appId: process.env.CELERIS_APP_ID!,
   credentialProvider: createCredentialProvider({
     signer,
     claims: (request) => ({

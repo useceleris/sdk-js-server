@@ -1,7 +1,7 @@
 import { afterAll, beforeAll } from "vitest";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { repositoryRoot, runNpm } from "./commands";
 
 interface PackedArtifact {
@@ -89,16 +89,25 @@ function prepareFixture(temporaryDirectory: string): PackageFixture {
     JSON.stringify({ private: true, type: "module" }),
   );
 
-  // Install this package's tarball exactly as a consumer would; npm installs
-  // its @useceleris/client peer dependency from the registry.
+  // Install this package's tarball exactly as a consumer would. npm installs
+  // its @useceleris/client peer dependency from the registry, unless
+  // CELERIS_CLIENT_SOURCE names a client checkout: then its tarball is used.
+  const tarballs = [join(temporaryDirectory, artifact.filename)];
+  const clientSource = process.env.CELERIS_CLIENT_SOURCE;
+
+  if (clientSource) {
+    const clientDirectory = resolve(repositoryRoot, clientSource);
+    runNpm(["run", "build"], clientDirectory);
+    tarballs.unshift(
+      join(
+        temporaryDirectory,
+        packPackage(temporaryDirectory, clientDirectory).filename,
+      ),
+    );
+  }
+
   runNpm(
-    [
-      "install",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-      join(temporaryDirectory, artifact.filename),
-    ],
+    ["install", "--ignore-scripts", "--no-audit", "--no-fund", ...tarballs],
     consumerDirectory,
   );
 

@@ -23,6 +23,7 @@ const signer = createSigner({
 
 const client = createClient({
   baseUrl: requireEnvironment("CELERIS_WS_URL"),
+  appId: requireEnvironment("CELERIS_APP_ID"),
   allowInsecureLoopback: true,
   credentialProvider: createCredentialProvider({
     signer,

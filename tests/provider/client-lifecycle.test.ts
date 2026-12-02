@@ -79,6 +79,7 @@ function createChannelHarness(
 
   const channel = createClient({
     baseUrl: "wss://example.invalid",
+    appId: "app_0123456789abcdef0123456789abcdef",
     connectTimeoutMs: 1_000,
     credentialProvider,
   }).channel("room-1");

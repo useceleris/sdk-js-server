@@ -73,6 +73,7 @@ export function qualificationClient(
 
   return createClient({
     baseUrl: websocketUrl(),
+    appId: appId(),
     allowInsecureLoopback: true,
     credentialProvider: createCredentialProvider({
       signer,
