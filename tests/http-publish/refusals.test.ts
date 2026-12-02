@@ -27,7 +27,7 @@ async function refusal(response: Response): Promise<HttpPublishError> {
 
 test.each([
   { status: 400, serverMessage: "Body is required" },
-  { status: 401, serverMessage: "Invalid signature" },
+  { status: 403, serverMessage: "Invalid signature" },
   { status: 413, serverMessage: "Message too large" },
   { status: 503, serverMessage: "Rate limiter unavailable" },
 ])(
@@ -105,7 +105,7 @@ test("leaves serverMessage undefined for an answer without JSON", async () => {
 
 test("puts no secret, signature, body hash or body in the error", async () => {
   const fetchStub = stubFetch(() =>
-    Response.json({ message: "Invalid signature" }, { status: 401 }),
+    Response.json({ message: "Invalid signature" }, { status: 403 }),
   );
   const failure: unknown = await createPublisher(publisherOptions)
     .httpPublish(message)
