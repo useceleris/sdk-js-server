@@ -147,9 +147,10 @@ export function createPublisher(options: PublisherOptions): Publisher {
         headers["X-Celeris-Reference"] = reference;
       }
 
+      // The signed headers go only to the host of the base URL, so a 3xx answer is a refusal.
       const response = await fetch(
         `${baseUrlWithoutTrailingSlash}/channel/${appId}.${channel}/segments/${encodeURIComponent(segment)}/server-messages`,
-        { method: "POST", headers, body },
+        { method: "POST", headers, body, redirect: "manual" },
       );
 
       if (!response.ok) {

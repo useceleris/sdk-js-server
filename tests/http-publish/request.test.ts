@@ -183,3 +183,10 @@ test("returns the message id and the timestamp of the server's answer", async ()
     timestamp: acceptedAnswer.timestamp,
   });
 });
+
+test("sends the request with redirect manual", async () => {
+  const fetchStub = stubFetch();
+  await createPublisher(publisherOptions).httpPublish(message);
+
+  expect(fetchStub.mock.calls[0]?.[1]?.redirect).toBe("manual");
+});

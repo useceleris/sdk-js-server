@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, expect, test, vi } from "vitest";
 import { createPublisher } from "../../src/http-publish";
 import { HttpPublishError } from "../../src/http-publish-error";
@@ -140,4 +142,40 @@ test("passes a fetch rejection through unchanged", async () => {
   await expect(
     createPublisher(publisherOptions).httpPublish(message),
   ).rejects.toBe(networkFailure);
+});
+
+test("does not follow a 307 answer and sends no request to its location", async () => {
+  const requestedPaths: string[] = [];
+  const server = createServer((request, response) => {
+    requestedPaths.push(request.url ?? "");
+
+    if (request.url?.startsWith("/a/")) {
+      response.writeHead(307, { Location: "/b/channel" }).end();
+
+      return;
+    }
+
+    response.writeHead(202).end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+
+  try {
+    const { port } = server.address() as AddressInfo;
+    const publisher = createPublisher({
+      ...publisherOptions,
+      baseUrl: `http://127.0.0.1:${port}/a`,
+    });
+
+    const error: unknown = await publisher.httpPublish(message).then(
+      () => undefined,
+      (failure: unknown) => failure,
+    );
+
+    expect(error).toBeInstanceOf(HttpPublishError);
+    expect(error).toMatchObject({ status: 307 });
+    expect(requestedPaths).toHaveLength(1);
+    expect(requestedPaths[0]).toMatch(/^\/a\//);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

@@ -137,7 +137,7 @@ try {
 }
 ```
 
-A refusal is an `HttpPublishError`; a request that does not complete rejects with the error from `fetch`. The SDK does not retry.
+A refusal is an `HttpPublishError`; a request that does not complete rejects with the error from `fetch`. The SDK does not retry. The SDK does not follow a redirect: a `3xx` answer is a refusal.
 
 ## What never appears here
 

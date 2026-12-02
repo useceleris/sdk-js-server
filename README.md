@@ -183,6 +183,7 @@ const { messageId, timestamp } = await publisher.httpPublish({
 - **`messageId`** is optional: 1 to 128 visible ASCII characters. A repeat with the same id gets the same answer and is not delivered again, when the same Celeris node takes both requests within 120 seconds. Without it, the server makes an id.
 - **The result** is the server's answer: `messageId`, the id that subscribers receive, and `timestamp`, an RFC 3339 time.
 - **A refusal** throws `HttpPublishError` with `status`, the server's text in `serverMessage`, and `retryAfterSeconds` when the server sends a wait time (for example on `429`). A request that does not complete rejects with the error from `fetch`. There are no retries.
+- **No redirects.** The SDK does not follow a redirect. A `3xx` answer is a refusal, and the SDK sends no second request.
 
 ```ts
 import { HttpPublishError } from "@useceleris/server";
