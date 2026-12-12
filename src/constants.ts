@@ -8,3 +8,6 @@ export const MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128;
 
 // Matches MAX_CLIENT_ID_LENGTH in celeris-realtime.
 export const MAXIMUM_CLIENT_ID_BYTES = 128;
+
+// A delivery is refused when its t is more than this many seconds from now.
+export const DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300;

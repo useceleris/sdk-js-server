@@ -1,3 +1,5 @@
+export { ConfigurationError } from "./configuration-error";
+
 export { createSigner } from "./signer";
 
 export type { Signer, SignerOptions, SignedCredentials } from "./signer";
@@ -16,6 +18,14 @@ export type {
 } from "./http-publish";
 
 export { HttpPublishError } from "./http-publish-error";
+
+export { verifyWebhook } from "./verify-webhook";
+
+export type { WebhookVerification } from "./verify-webhook";
+
+export { WebhookVerificationError } from "./webhook-verification-error";
+
+export type { WebhookVerificationReason } from "./webhook-verification-error";
 
 export type { CredentialRequest } from "@useceleris/client";
 

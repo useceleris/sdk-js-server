@@ -68,12 +68,18 @@ export function compileConsumers(consumerDirectory: string): void {
       "signing-consumer.ts",
       "provider-consumer.ts",
       "capability-consumer.ts",
+      "webhook-consumer.ts",
     ],
     "esm",
   );
 
   compile(
-    ["consumer-require.ts", "signing-consumer.ts", "provider-consumer.ts"],
+    [
+      "consumer-require.ts",
+      "signing-consumer.ts",
+      "provider-consumer.ts",
+      "webhook-consumer.ts",
+    ],
     "cjs",
   );
 } // end function compileConsumers

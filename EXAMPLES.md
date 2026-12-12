@@ -140,6 +140,45 @@ try {
 
 A refusal is an `HttpPublishError`; a request that does not complete rejects with the error from `fetch`. The SDK does not retry. The SDK does not follow a redirect: a `3xx` answer is a refusal.
 
+## Verify a webhook (shipped)
+
+`verifyWebhook` checks one delivery: the `Celeris-Signature` header, the raw body and the secret of the endpoint. It returns nothing when the delivery is valid. Give it the body as raw bytes, before any JSON parsing:
+
+```ts
+import { verifyWebhook, WebhookVerificationError } from "@useceleris/server";
+
+async function handleCelerisWebhook(request: Request): Promise<Response> {
+  // Read the raw bytes. Do not parse the JSON before the verification.
+  const body = new Uint8Array(await request.arrayBuffer());
+
+  try {
+    verifyWebhook({
+      signatureHeader: request.headers.get("Celeris-Signature") ?? "",
+      body,
+      secret: process.env.CELERIS_WEBHOOK_SECRET!,
+    });
+  } catch (error) {
+    if (error instanceof WebhookVerificationError) {
+      return new Response(null, { status: 400 });
+    }
+
+    throw error;
+  }
+
+  const { events } = JSON.parse(new TextDecoder().decode(body)) as {
+    events: { id: string; type: string; created_at: number; data: unknown }[];
+  };
+
+  for (const event of events) {
+    console.log(event.id, event.type);
+  }
+
+  return new Response(null, { status: 200 });
+}
+```
+
+`error.reason` is `"MalformedHeader"`, `"SignatureMismatch"` or `"TimestampOutsideTolerance"`. A delivery can arrive two times, so use the event `id` to find a repeat.
+
 ## What never appears here
 
 Signing in a browser, secrets in client code, a second transport or reconnect implementation, credential caching, or any dependency cycle — the dependency direction is server → client only.

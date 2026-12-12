@@ -24,7 +24,7 @@ test("latest TypeScript resolves installed ESM, CommonJS and bundler declaration
     const configuration = join(consumerDirectory, `tsconfig-${mode.name}.json`);
     writeFileSync(
       join(consumerDirectory, filename),
-      `import { createSigner, createCredentialProvider, createPublisher, HttpPublishError, type Signer, type SigningClaims, type SignedCredentials, type CredentialRequest, type Publisher, type HttpPublishResult } from "@useceleris/server";
+      `import { createSigner, createCredentialProvider, createPublisher, HttpPublishError, type Signer, type SigningClaims, type SignedCredentials, type CredentialRequest, type Publisher, type HttpPublishResult, verifyWebhook, WebhookVerificationError, type WebhookVerification, type WebhookVerificationReason } from "@useceleris/server";
 import type { CredentialProvider } from "@useceleris/client";
 const claims: SigningClaims = {
   channels: { kind: "all" },
@@ -64,9 +64,26 @@ async function publish(): Promise<HttpPublishResult | number | undefined> {
     throw error;
   }
 }
+const verification: WebhookVerification = {
+  signatureHeader: "t=1700000000,v1=00",
+  body: new Uint8Array([123, 125]),
+  secret: "whsec_test",
+  toleranceSeconds: 60,
+  clock: () => 1_700_000_000_000,
+};
+function verify(): WebhookVerificationReason | undefined {
+  try {
+    verifyWebhook(verification);
+    return undefined;
+  } catch (error) {
+    if (error instanceof WebhookVerificationError) return error.reason;
+    throw error;
+  }
+}
 void credentials;
 void provider;
 void publish;
+void verify;
 `,
     );
 

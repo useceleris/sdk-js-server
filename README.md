@@ -206,6 +206,48 @@ try {
 }
 ```
 
+## Verify a webhook
+
+A webhook delivery from Celeris has a `Celeris-Signature` header: `t=<unix seconds>,v1=<hex HMAC-SHA256>`. `verifyWebhook` checks it against the raw body and the `whsec_` secret of the endpoint. The body must be the raw bytes (or the same text), before any JSON parsing. A parsed and serialized body has different bytes, and its signature does not match.
+
+```ts
+import { verifyWebhook, WebhookVerificationError } from "@useceleris/server";
+
+async function handleCelerisWebhook(request: Request): Promise<Response> {
+  // Read the raw bytes. Do not parse the JSON before the verification.
+  const body = new Uint8Array(await request.arrayBuffer());
+
+  try {
+    verifyWebhook({
+      signatureHeader: request.headers.get("Celeris-Signature") ?? "",
+      body,
+      secret: process.env.CELERIS_WEBHOOK_SECRET!,
+    });
+  } catch (error) {
+    if (error instanceof WebhookVerificationError) {
+      return new Response(null, { status: 400 });
+    }
+
+    throw error;
+  }
+
+  const { events } = JSON.parse(new TextDecoder().decode(body)) as {
+    events: { id: string; type: string; created_at: number; data: unknown }[];
+  };
+
+  for (const event of events) {
+    console.log(event.id, event.type);
+  }
+
+  return new Response(null, { status: 200 });
+}
+```
+
+- **The steps.** The function checks the options, then the header, then the signature, then the time. It makes no request.
+- **`toleranceSeconds`** is optional: a whole number of 0 or more. The default is 300. The function refuses a `t` that is more than this many seconds from the `clock` time (epoch milliseconds, `Date.now` by default).
+- **A refusal** throws `WebhookVerificationError` with `reason`: `"MalformedHeader"`, `"SignatureMismatch"` or `"TimestampOutsideTolerance"`. A delivery with a wrong signature is a signature mismatch, also when its `t` is old. Answer a refusal with `400`.
+- **Repeats.** A delivery can arrive two times. Use the event `id` to find a repeat.
+
 ## A backend that consumes realtime
 
 A trusted server that publishes or subscribes itself connects with `@useceleris/client`. `createCredentialProvider` turns your signer into the client's `credentialProvider`, so it signs locally instead of calling an endpoint:
@@ -249,13 +291,14 @@ await channel.close();
 
 ## Errors
 
-Failures carry a stable `code`. `HttpPublishError` is exported; the other error classes are not, so match on `code`:
+Failures carry a stable `code`. `HttpPublishError` and `WebhookVerificationError` are exported; the other error classes are not, so match on `code`:
 
-| `code`          | Raised when                                                                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Configuration` | Invalid options, claims or HTTP publish request, a `clock` that throws or returns a bad time, or a runtime without `fetch` for `httpPublish` |
-| `SigningFailed` | Encoding or HMAC failed while signing                                                                                                        |
-| `HttpPublish`   | The server refused an HTTP publish (`HttpPublishError`: `status`, `serverMessage`, `retryAfterSeconds`)                                      |
+| `code`                | Raised when                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Configuration`       | Invalid options, claims, HTTP publish request or webhook verification, a `clock` that throws or returns a bad time, or a runtime without `fetch` for `httpPublish` |
+| `SigningFailed`       | Encoding or HMAC failed while signing                                                                                                                              |
+| `HttpPublish`         | The server refused an HTTP publish (`HttpPublishError`: `status`, `serverMessage`, `retryAfterSeconds`)                                                            |
+| `WebhookVerification` | A webhook delivery failed verification (`WebhookVerificationError`: `reason`)                                                                                      |
 
 A `Configuration` message names each field that failed and the rule it broke — for example `Invalid claims. channels.references[0]: Must contain only ASCII letters, digits, hyphens (-) or underscores (_).` — and never includes the values, claims or secret.
 
@@ -292,7 +335,13 @@ try {
 
 ## Development
 
-`npm install`, then `npm run check` runs the build, both typechecks, oxlint, Prettier and the local suite. The suite packs this package, installs it into isolated consumers and runs them on Node, Bun and Deno, which must be on `PATH`; [runtime support](docs/runtime-support.md) describes the matrix. `npm run test:celeris` runs the acceptance suites against a real Celeris stack and needs `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET`, read from a gitignored `.env` or the environment.
+`npm install`, then `npm run check` runs the build, both typechecks, oxlint, Prettier and the local suite. The suite packs this package, installs it into isolated consumers and runs them on Node, Bun and Deno, which must be on `PATH`; [runtime support](docs/runtime-support.md) describes the matrix. `npm run test:celeris` runs the acceptance suites against a real Celeris stack. It reads these variables from a gitignored `.env` or the environment:
+
+- `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET`: the stack and an API key of the app.
+- `CELERIS_WEBHOOK_SECRET`: the `whsec_` secret of a webhook endpoint of the app. The endpoint has the `message` event and the URL `http://host.docker.internal:{port}/celeris-webhooks`.
+- `CELERIS_WEBHOOK_PORT`: the `{port}` of that URL. The webhook test receives the deliveries on this port.
+
+`celeris-sdk-specs/docs/dev-stack.md` shows how to make the endpoint on the local dev stack.
 
 Until the next client release, this package builds and tests against the local client checkout, because the released client has no `appId` option. After `npm install`, run `npm link ../sdk-js-client` and build the client (`npm run build` in `../sdk-js-client`). Run the checks with `CELERIS_CLIENT_SOURCE=../sdk-js-client npm run check`: the isolated consumers then install a tarball of that checkout in place of the registry client. A later `npm install` removes the link.
 

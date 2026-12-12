@@ -9,7 +9,7 @@ This records compatibility targets, not universal JavaScript compatibility. S1 c
 | Development host          | Node supported by installed Vitest; Node 24.11+ recommended; tsdown requires ^22.18.0 / ^24.11.0 / >=26 |
 | CI operating systems      | Linux test job; full version matrix and Windows/macOS qualification remain separate                     |
 
-Production compilation uses ES2022 and DOM standard API types, with `types: []`. Node types are limited to test/tooling configuration. Signing uses @noble/hashes and @scure/base and requires TextEncoder and Uint8Array. Web Crypto and btoa are not required. Realtime capabilities belong to the client; signing alone does not require WebSocket. `httpPublish` also requires the global `fetch`; signing and the credential provider do not. A runtime without `fetch` gets a `Configuration` error when `httpPublish` is called, not at import or at `createPublisher`. No ambient Bun/Deno/Node-specific APIs enter public types.
+Production compilation uses ES2022 and DOM standard API types, with `types: []`. Node types are limited to test/tooling configuration. Signing uses @noble/hashes and @scure/base and requires TextEncoder and Uint8Array. Web Crypto and btoa are not required. Realtime capabilities belong to the client; signing alone does not require WebSocket. `httpPublish` also requires the global `fetch`; signing and the credential provider do not. A runtime without `fetch` gets a `Configuration` error when `httpPublish` is called, not at import or at `createPublisher`. `verifyWebhook` uses @noble/hashes and @scure/base, and requires TextEncoder and Uint8Array. It does not require `fetch` or Web Crypto. No ambient Bun/Deno/Node-specific APIs enter public types.
 
 ## Test matrix selection
 

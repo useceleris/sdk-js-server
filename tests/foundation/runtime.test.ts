@@ -8,10 +8,13 @@ import { readRuntimeMatrix, runConsumer } from "../helpers/runtimes";
 
 const getFixture = usePackageFixture();
 const expectedExports = [
+  "ConfigurationError",
   "HttpPublishError",
+  "WebhookVerificationError",
   "createCredentialProvider",
   "createPublisher",
   "createSigner",
+  "verifyWebhook",
 ];
 const expectedCapabilityResult = {
   signedBeforeRemoval: true,
@@ -26,6 +29,10 @@ const expectedProviderResult = {
   reconnectTimestamp: 1_700_000_000_000,
   signatureLengthsEqual: true,
   abortedRejection: "consumer-abort-reason",
+};
+const expectedWebhookResult = {
+  vector: "Verified",
+  changedBody: "SignatureMismatch",
 };
 
 beforeAll(() => {
@@ -73,6 +80,16 @@ for (const runtime of readRuntimeMatrix()) {
       ).toEqual(signingVectors.map((vector) => vector.expected));
     });
 
+    test("verifies a webhook vector through the installed ESM package", () => {
+      expect(
+        runConsumer(
+          runtime,
+          "webhook-consumer.js",
+          getFixture().consumerDirectory,
+        ),
+      ).toEqual(expectedWebhookResult);
+    });
+
     if (runtime.kind !== "deno") {
       test("signs fixed vectors through the installed CommonJS package", () => {
         expect(
@@ -82,6 +99,16 @@ for (const runtime of readRuntimeMatrix()) {
             getFixture().consumerDirectory,
           ),
         ).toEqual(signingVectors.map((vector) => vector.expected));
+      });
+
+      test("verifies a webhook vector through the installed CommonJS package", () => {
+        expect(
+          runConsumer(
+            runtime,
+            "webhook-consumer.cjs",
+            getFixture().consumerDirectory,
+          ),
+        ).toEqual(expectedWebhookResult);
       });
 
       test("loads packed CommonJS without import side effects", () => {
