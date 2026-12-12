@@ -24,18 +24,54 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: sdk-js-server
+      # The client checkout uses the branch of the same name when the client
+      # repository has it, else the client's default branch.
+      - name: Pick the client branch
+        id: client-ref
+        shell: bash
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          status=0
+          git ls-remote --exit-code --heads https://github.com/useceleris/sdk-js-client "refs/heads/$BRANCH" > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          elif [ "$status" -ne 2 ]; then
+            exit "$status"
+          fi
+      - uses: actions/checkout@v7
+        with:
+          repository: useceleris/sdk-js-client
+          ref: ${{ steps.client-ref.outputs.ref }}
+          path: sdk-js-client
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            sdk-js-server/package-lock.json
+            sdk-js-client/package-lock.json
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
       - uses: denoland/setup-deno@v2
         with:
           deno-version: latest
-      # @useceleris/client resolves from the registry like any other
-      # dependency; it publishes ahead of this package.
+      # The released client has no appId option, so the package builds and
+      # tests against the client checkout: a link for the build and the
+      # typechecks, and CELERIS_CLIENT_SOURCE for the packaged consumers.
       - run: npm install
+        working-directory: sdk-js-client
+      - run: npm run build
+        working-directory: sdk-js-client
+      - run: npm install
+        working-directory: sdk-js-server
+      - run: npm link ../sdk-js-client
+        working-directory: sdk-js-server
       # Build, both typechecks, lint, formatting and the suites.
       - run: npm run check
+        working-directory: sdk-js-server
+        env:
+          CELERIS_CLIENT_SOURCE: ../sdk-js-client
