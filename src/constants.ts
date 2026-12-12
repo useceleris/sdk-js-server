@@ -5,3 +5,6 @@ export const DEFAULT_BASE_URL = "https://realtime.useceleris.com";
 export const MAXIMUM_PUBLISH_HEADER_LENGTH = 128;
 
 export const MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128;
+
+// Matches MAX_CLIENT_ID_LENGTH in celeris-realtime.
+export const MAXIMUM_CLIENT_ID_BYTES = 128;

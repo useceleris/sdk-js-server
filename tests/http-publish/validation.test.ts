@@ -23,6 +23,12 @@ test.each([
       "Invalid publisher options. clientId: Must not contain a colon, CR or LF.",
   },
   {
+    name: "a clientId longer than 128 UTF-8 bytes",
+    options: { clientId: "c".repeat(129) },
+    expected:
+      "Invalid publisher options. clientId: Must be at most 128 UTF-8 bytes.",
+  },
+  {
     name: "an empty signingSecret",
     options: { signingSecret: "" },
     expected: "Invalid publisher options. signingSecret: Must not be empty.",
@@ -101,6 +107,12 @@ test.each([
     request: { segment: "chat\nroom" },
     expected:
       "Invalid HTTP publish request. segment: Must not contain CR or LF.",
+  },
+  {
+    name: "a segment with a control character",
+    request: { segment: "chat\troom" },
+    expected:
+      "Invalid HTTP publish request. segment: Must not contain control characters.",
   },
   {
     name: "an empty string payload",

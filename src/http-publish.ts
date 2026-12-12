@@ -2,7 +2,7 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { hex } from "@scure/base";
 import { z } from "zod";
-import { channelReferenceSchema, segmentIdSchema } from "./claims";
+import { channelReferenceSchema, httpPublishSegmentSchema } from "./claims";
 import { ConfigurationError } from "./configuration-error";
 import { DEFAULT_BASE_URL, MAXIMUM_PUBLISH_HEADER_LENGTH } from "./constants";
 import { HttpPublishError } from "./http-publish-error";
@@ -48,7 +48,7 @@ const publishHeaderValueSchema = z
 
 const httpPublishRequestSchema = z.strictObject({
   channel: channelReferenceSchema,
-  segment: segmentIdSchema,
+  segment: httpPublishSegmentSchema,
   payload: z
     .union(
       [

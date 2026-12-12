@@ -1,5 +1,19 @@
 import { z } from "zod";
-import { MAXIMUM_CHANNEL_REFERENCE_LENGTH } from "./constants";
+import {
+  MAXIMUM_CHANNEL_REFERENCE_LENGTH,
+  MAXIMUM_CLIENT_ID_BYTES,
+} from "./constants";
+
+function utf8ByteLength(value: string): number {
+  let bytes = 0;
+
+  for (const character of value) {
+    const code = character.codePointAt(0)!;
+    bytes += code <= 0x7f ? 1 : code <= 0x7ff ? 2 : code <= 0xffff ? 3 : 4;
+  }
+
+  return bytes;
+} // end function utf8ByteLength
 
 // TextEncoder would silently turn an unpaired surrogate into U+FFFD, so the
 // signed bytes would no longer match what the caller passed. Unicode mode
@@ -22,9 +36,27 @@ const colonFreeIdentifierSchema = wellFormedStringSchema.regex(
   "Must not contain a colon, CR or LF",
 );
 
-export const clientIdSchema = colonFreeIdentifierSchema;
+export const clientIdSchema = colonFreeIdentifierSchema.refine(
+  (value) => utf8ByteLength(value) <= MAXIMUM_CLIENT_ID_BYTES,
+  `Must be at most ${MAXIMUM_CLIENT_ID_BYTES} UTF-8 bytes`,
+);
 
 export const segmentIdSchema = identifierSchema;
+
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x1f || (code >= 0x7f && code <= 0x9f)) return true;
+  }
+
+  return false;
+} // end function hasControlCharacter
+
+// HTTP publish rejects any Unicode control character (U+0000-U+001F, U+007F-U+009F).
+export const httpPublishSegmentSchema = segmentIdSchema.refine(
+  (value) => !hasControlCharacter(value),
+  "Must not contain control characters",
+);
 
 export const signingSecretSchema = wellFormedStringSchema;
 
