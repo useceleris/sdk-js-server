@@ -343,9 +343,9 @@ try {
 
 `celeris-sdk-specs/docs/dev-stack.md` shows how to make the endpoint on the local dev stack.
 
-Until the next client release, this package builds and tests against the local client checkout, because the released client has no `appId` option. After `npm install`, run `npm link ../sdk-js-client` and build the client (`npm run build` in `../sdk-js-client`). Run the checks with `CELERIS_CLIENT_SOURCE=../sdk-js-client npm run check`: the isolated consumers then install a tarball of that checkout in place of the registry client. A later `npm install` removes the link.
+To work against a client change that is not released, build and test against the local client checkout. After `npm install`, run `npm link ../sdk-js-client` and build the client (`npm run build` in `../sdk-js-client`). Run the checks with `CELERIS_CLIENT_SOURCE=../sdk-js-client npm run check`: the isolated consumers then install a tarball of that checkout in place of the registry client. A later `npm install` removes the link.
 
-`@useceleris/client` is a registry dependency. `peerDependencies` takes a caret range from the client version that this package was built against (for example `^1.1.0`), and `devDependencies` pins that version exactly for the tests. Publish the client before a matching version of this package. Add dependencies with `npm install --save-exact` and commit the lockfile.
+`@useceleris/client` is a registry dependency. `peerDependencies` takes a caret range from the client version that this package was built against (for example `^2.0.0`), and `devDependencies` pins that version exactly for the tests. Publish the client before a matching version of this package. Add dependencies with `npm install --save-exact` and commit the lockfile.
 
 Read [CONVENTIONS.md](CONVENTIONS.md) and the [code conventions](docs/code-conventions.md) before contributing, and [SECURITY.md](SECURITY.md) before reporting a vulnerability.
 

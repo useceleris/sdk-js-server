@@ -59,9 +59,10 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: latest
-      # The released client has no appId option, so the package builds and
-      # tests against the client checkout: a link for the build and the
-      # typechecks, and CELERIS_CLIENT_SOURCE for the packaged consumers.
+      # The package builds and tests against the client checkout, so a change
+      # that needs a client change of the same branch is tested with it: a link
+      # for the build and the typechecks, and CELERIS_CLIENT_SOURCE for the
+      # packaged consumers.
       - run: npm install
         working-directory: sdk-js-client
       - run: npm run build
