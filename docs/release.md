@@ -1,19 +1,15 @@
 # Releasing @useceleris/server
 
 This package uses **manual semantic versioning**. A release version is chosen,
-reviewed and committed before it reaches the protected `release` branch. A
-maintainer then starts the release workflow from that branch to validate the
-exact commit and upload a reviewable npm stage. A maintainer approves the stage
-separately before npm makes the package public.
+reviewed and committed to `main`. A maintainer then starts the release workflow
+from `main` to validate the exact commit and upload a reviewable npm stage. A
+maintainer approves the stage separately before npm makes the package public.
 
 ## Required setup
 
-The `release` branch is protected and accepts changes through reviewed pull
-requests. It must contain [the release workflow](../.github/workflows/release.yml).
-Merging into this branch never publishes automatically. A maintainer explicitly
-starts the workflow from `release` in the GitHub Actions interface. The workflow
-file must also be present on the default branch for GitHub to offer the **Run
-workflow** button.
+`main` contains [the release workflow](../.github/workflows/release.yml).
+Merging into `main` never publishes automatically. A maintainer explicitly
+starts the workflow from `main` in the GitHub Actions interface.
 
 Before the first run, configure npm trusted publishing for
 `@useceleris/server` in npmjs.com under **Package settings → Trusted Publisher**:
@@ -47,7 +43,7 @@ Never reuse a version. npm packages and git tags are immutable release records.
 
 ## Preparing a release
 
-Create a release-preparation branch from `release`. For a chosen version, use
+Create a release-preparation branch from `main`. For a chosen version, use
 npm to update the manifest and lockfile without creating a local git tag:
 
 ```sh
@@ -73,17 +69,17 @@ new client version, approve the client npm stage first so that version is public
 on npm. Unrelated server releases can keep using the existing public client
 version and stage independently.
 
-Open a pull request into `release`. The normal CI workflow validates the build,
+Open a pull request into `main`. The normal CI workflow validates the build,
 typechecks, linting, formatting and tests. Review the selected semantic-version
 bump and package dependency changes with the product change. Merge only after
-CI passes. Then open **Actions**, select **Release**, choose the `release`
+CI passes. Then open **Actions**, select **Release**, choose the `main`
 branch and select **Run workflow**. The workflow rejects dispatches from any
 other branch. Do not run the workflow until npm trusted publishing is
 configured.
 
 ## What the release workflow does
 
-The manual workflow dispatch from `release` starts the release workflow. It:
+The manual workflow dispatch from `main` starts the release workflow. It:
 
 1. Installs the committed dependency lockfile with `npm ci`.
 2. Installs Bun and Deno, which the package-consumer matrix requires.
@@ -92,8 +88,8 @@ The manual workflow dispatch from `release` starts the release workflow. It:
 4. Uses GitHub OIDC to run `npm stage publish --access public` for the exact
    package version.
 
-The stage is not a public npm release. The workflow intentionally creates no
-git tag or GitHub Release until a maintainer approves the staged package.
+The stage is not a public npm release. The workflow creates no
+git tag or GitHub Release. It stops if the tag of the version exists.
 
 ## Reviewing and approving a stage
 
@@ -106,12 +102,15 @@ npm stage view <stage-id>
 npm stage approve <stage-id> --otp=<one-time-password>
 ```
 
-Approving makes the staged version public. Create the matching git tag and
-GitHub Release only after approval, and point them at the release commit.
+Approving makes the staged version public. Then run the **Tag** workflow on
+`main`. In the commit field, type the commit that the release run used, or leave it
+empty when that commit is still the tip of `main`. The workflow checks that the
+commit is on `main` and that npm has its version public. Then it makes the tag
+`vX.Y.Z` on that commit and the GitHub Release.
 
 ## Failed releases
 
-If validation fails before staging, fix the release branch through another pull
+If validation fails before staging, fix `main` through another pull
 request and let the workflow run again. Do not change the version merely to
 retry a failed build.
 

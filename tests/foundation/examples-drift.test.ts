@@ -25,7 +25,7 @@ test("EXAMPLES.md snippets compile against the public surface", () => {
   });
 
   const preamble = [
-    'import { createSigner, createCredentialProvider } from "@useceleris/server";',
+    'import { createSigner, createCredentialProvider, createPublisher, HttpPublishError, verifyWebhook, WebhookVerificationError } from "@useceleris/server";',
     'import type { Signer, SegmentPermissions } from "@useceleris/server";',
     'import { createClient } from "@useceleris/client";',
     "type AppRequest = {",
@@ -47,6 +47,10 @@ test("EXAMPLES.md snippets compile against the public surface", () => {
     "declare const signer: Signer;",
     "void createSigner;",
     "void createCredentialProvider;",
+    "void createPublisher;",
+    "void HttpPublishError;",
+    "void verifyWebhook;",
+    "void WebhookVerificationError;",
     "void createClient;",
   ].join("\n");
 

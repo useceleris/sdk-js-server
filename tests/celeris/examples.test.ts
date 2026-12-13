@@ -5,7 +5,12 @@ import { createClient, ServerError } from "@useceleris/client";
 import { repositoryRoot, runCommand, runNpm } from "../helpers/commands";
 import { usePackageFixture } from "../helpers/package-fixture";
 import { readRuntimeMatrix } from "../helpers/runtimes";
-import { clientId, signingSecret, websocketUrl } from "./helpers/environment";
+import {
+  appId,
+  clientId,
+  signingSecret,
+  websocketUrl,
+} from "./helpers/environment";
 
 const getFixture = usePackageFixture();
 const runtimes = readRuntimeMatrix();
@@ -121,6 +126,7 @@ describe("celeris examples", () => {
     // is read-only on "chat", so a publish is denied while reads work.
     const reader = createClient({
       baseUrl: websocketUrl(),
+      appId: appId(),
       allowInsecureLoopback: true,
       credentialProvider: async () => credentials,
     }).channel(endpointChannel);

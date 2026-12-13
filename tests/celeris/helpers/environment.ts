@@ -18,9 +18,10 @@ function requireEnvironment(name: string): string {
 
   if (!value) {
     throw new Error(
-      `${name} is not set. Copy the three CELERIS_* values into a local ` +
-        `.env (gitignored): CELERIS_WS_URL, CELERIS_CLIENT_ID and ` +
-        `CELERIS_SIGNING_SECRET. Any stack works — change the URL and ` +
+      `${name} is not set. Copy the six CELERIS_* values into a local ` +
+        `.env (gitignored): CELERIS_WS_URL, CELERIS_APP_ID, ` +
+        `CELERIS_CLIENT_ID, CELERIS_SIGNING_SECRET, CELERIS_WEBHOOK_SECRET ` +
+        `and CELERIS_WEBHOOK_PORT. Any stack works — change the URL and ` +
         `credentials to point elsewhere.`,
     );
   }
@@ -30,9 +31,23 @@ function requireEnvironment(name: string): string {
 
 export const websocketUrl = () => requireEnvironment("CELERIS_WS_URL");
 
+export const appId = () => requireEnvironment("CELERIS_APP_ID");
+
 export const clientId = () => requireEnvironment("CELERIS_CLIENT_ID");
 
 export const signingSecret = () => requireEnvironment("CELERIS_SIGNING_SECRET");
+
+export const webhookSecret = () => requireEnvironment("CELERIS_WEBHOOK_SECRET");
+
+export const webhookPort = () =>
+  Number(requireEnvironment("CELERIS_WEBHOOK_PORT"));
+
+export function httpBaseUrl(): string {
+  const url = new URL(websocketUrl());
+  url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+
+  return url.href;
+} // end function httpBaseUrl
 
 let channelCounter = 0;
 
@@ -64,6 +79,7 @@ export function qualificationClient(
 
   return createClient({
     baseUrl: websocketUrl(),
+    appId: appId(),
     allowInsecureLoopback: true,
     credentialProvider: createCredentialProvider({
       signer,

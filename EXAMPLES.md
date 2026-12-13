@@ -81,6 +81,7 @@ const signer = createSigner({
 });
 
 const client = createClient({
+  appId: process.env.CELERIS_APP_ID!,
   credentialProvider: createCredentialProvider({
     signer,
     claims: (request) => ({
@@ -102,6 +103,81 @@ await channel.connect();
 ```
 
 `claims()` is authoritative: nothing from the untrusted request can widen scope beyond what it returns.
+
+## Publish over HTTP (shipped)
+
+A backend that only sends messages publishes with `httpPublish`, one HTTP request for each message, without a WebSocket. Each call signs its own request, which covers the channel, the segment, the message id, the reference and the SHA-256 of the body. The payload must not be empty:
+
+```ts
+import { createPublisher, HttpPublishError } from "@useceleris/server";
+
+const publisher = createPublisher({
+  appId: process.env.CELERIS_APP_ID!, // public; the same for all the API keys of the app
+  clientId: process.env.CELERIS_CLIENT_ID!,
+  signingSecret: process.env.CELERIS_SIGNING_SECRET!,
+  // baseUrl defaults to https://realtime.useceleris.com; set it only for a
+  // local or self-hosted stack, for example "http://localhost:9001".
+});
+
+try {
+  const { messageId, timestamp } = await publisher.httpPublish({
+    channel: "room-42",
+    segment: "chat",
+    payload: new TextEncoder().encode("build passed"), // or a string, sent as UTF-8
+    messageId: "build-1842", // optional; a repeat with this id is not delivered again
+    reference: "build-notifier", // optional; subscribers see it as the token reference
+  });
+  // messageId: the id that subscribers receive; timestamp: RFC 3339, from the server
+  console.log(messageId, timestamp);
+} catch (error) {
+  if (error instanceof HttpPublishError) {
+    // error.status, error.serverMessage and, on 429, error.retryAfterSeconds
+  }
+
+  throw error;
+}
+```
+
+A refusal is an `HttpPublishError`; a request that does not complete rejects with the error from `fetch`. The SDK does not retry. The SDK does not follow a redirect: a `3xx` answer is a refusal.
+
+## Verify a webhook (shipped)
+
+`verifyWebhook` checks one delivery: the `Celeris-Signature` header, the raw body and the secret of the endpoint. It returns nothing when the delivery is valid. Give it the body as raw bytes, before any JSON parsing:
+
+```ts
+import { verifyWebhook, WebhookVerificationError } from "@useceleris/server";
+
+async function handleCelerisWebhook(request: Request): Promise<Response> {
+  // Read the raw bytes. Do not parse the JSON before the verification.
+  const body = new Uint8Array(await request.arrayBuffer());
+
+  try {
+    verifyWebhook({
+      signatureHeader: request.headers.get("Celeris-Signature") ?? "",
+      body,
+      secret: process.env.CELERIS_WEBHOOK_SECRET!,
+    });
+  } catch (error) {
+    if (error instanceof WebhookVerificationError) {
+      return new Response(null, { status: 400 });
+    }
+
+    throw error;
+  }
+
+  const { events } = JSON.parse(new TextDecoder().decode(body)) as {
+    events: { id: string; type: string; created_at: number; data: unknown }[];
+  };
+
+  for (const event of events) {
+    console.log(event.id, event.type);
+  }
+
+  return new Response(null, { status: 200 });
+}
+```
+
+`error.reason` is `"MalformedHeader"`, `"SignatureMismatch"` or `"TimestampOutsideTolerance"`. A delivery can arrive two times, so use the event `id` to find a repeat.
 
 ## What never appears here
 

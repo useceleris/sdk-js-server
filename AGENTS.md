@@ -13,6 +13,7 @@ The protocol contract, the recorded decisions this package's API traces to, and 
 - Do not introduce deprecated APIs in source, tests, fixtures or tooling. Check installed type declarations and official migration guidance when choosing or replacing APIs; use supported replacements instead of suppressing deprecation warnings. Include deprecation checks in code review. For Vitest exception assertions, use `toThrow`, not the deprecated `toThrowError` alias.
 - Keep real credentials out of fixtures, errors and logs.
 - Keep the server → client dependency direction; add the client dependency only in S4. Other repositories remain read-only unless separately authorized.
+- Until the next client release, link the local client: `npm link ../sdk-js-client` after `npm install` (build the client first), and run `CELERIS_CLIENT_SOURCE=../sdk-js-client npm run check`. The released client has no `appId` option, and every code path that makes a client passes one (`CELERIS_APP_ID` in live code).
 - Run `npm run check` with the full runtime matrix before marking qualification complete. It runs the build, both typechecks, oxlint (`npm run lint`: correctness and type-aware typescript rules, plus the house layout: a blank line after every closing block and around top-level declarations, and an end marker such as `} // end method connect` on every multi-line function, method and class), Prettier (`npm run format:check`) and the local suite. Do not publish this private foundation package.
 
 ## Required readability gate
@@ -39,6 +40,12 @@ Use descriptive domain names for functions, schemas and parsed values (for examp
 
 ## Cryptography and encoding
 
-Prefer established cryptographic and encoding libraries over custom implementations. Use @noble/hashes for HMAC-SHA512 and @scure/base for Base64/hex; preserve independent protocol vectors when changing dependencies. Review exact installed versions, compatibility and audit scope. Do not add alternative crypto backends or custom encoding helpers without a concrete requirement.
+Prefer established cryptographic and encoding libraries over custom implementations. Use @noble/hashes for HMAC-SHA256 and @scure/base for Base64/hex; preserve independent protocol vectors when changing dependencies. Review exact installed versions, compatibility and audit scope. Do not add alternative crypto backends or custom encoding helpers without a concrete requirement.
 
 Use extensionless relative imports in authored TypeScript source, tests and fixtures. Preserve extensions required by dependency export names and generated artifact paths. Use bundler resolution for authored code; qualify installed ESM/CommonJS declarations independently.
+
+## Agent models
+
+- Claude Fable 5.2 is responsible for a feature: it plans, makes the decisions, reviews the work of the other agents and judges the result.
+- Claude Opus 5.5 and Claude Sonnet 5.5 do the exploration and the implementation that Fable 5.2 gives them.
+- If Fable 5.2 is not available, Claude Opus 5.5 takes its role.

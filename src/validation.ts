@@ -20,26 +20,9 @@ export function prepareTokenPayload(
   }
 
   const validatedClaims = parsedClaims.data;
-  let timestamp: number;
-
-  try {
-    timestamp = clock();
-  } catch {
-    throw new ConfigurationError(
-      "clock() threw instead of returning a millisecond timestamp.",
-    );
-  }
-
-  const parsedTimestamp = timestampSchema.safeParse(timestamp);
-
-  if (!parsedTimestamp.success) {
-    throw new ConfigurationError(
-      describeParseError("timestamp from clock()", parsedTimestamp.error),
-    );
-  }
 
   return {
-    timestamp: parsedTimestamp.data,
+    timestamp: readClockTimestamp(clock),
     ...(validatedClaims.reference === undefined
       ? {}
       : { reference: validatedClaims.reference }),
@@ -65,3 +48,25 @@ export function prepareTokenPayload(
     allow_echo: validatedClaims.allowEcho,
   };
 } // end function prepareTokenPayload
+
+export function readClockTimestamp(clock: () => number = Date.now): number {
+  let timestamp: number;
+
+  try {
+    timestamp = clock();
+  } catch {
+    throw new ConfigurationError(
+      "clock() threw instead of returning a millisecond timestamp.",
+    );
+  }
+
+  const parsedTimestamp = timestampSchema.safeParse(timestamp);
+
+  if (!parsedTimestamp.success) {
+    throw new ConfigurationError(
+      describeParseError("timestamp from clock()", parsedTimestamp.error),
+    );
+  }
+
+  return parsedTimestamp.data;
+} // end function readClockTimestamp

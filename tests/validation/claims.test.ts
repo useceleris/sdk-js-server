@@ -79,7 +79,7 @@ test("names the failed claim and rule without repeating the input", () => {
   );
 });
 
-test.each([1, 255])("accepts channel length %i", (length) => {
+test.each([1, 128])("accepts channel length %i", (length) => {
   expect(
     prepareTestTokenPayload({
       channels: { kind: "restricted", references: ["a".repeat(length)] },
@@ -92,7 +92,7 @@ test.each(
     [],
     [""],
     ["a", "a"],
-    ["a".repeat(256)],
+    ["a".repeat(129)],
     ["é"],
     ["a.b"],
     ["a:b"],
